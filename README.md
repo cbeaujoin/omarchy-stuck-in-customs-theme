@@ -30,8 +30,8 @@ git clone https://github.com/cbeaujoin/omarchy-stuck-in-customs-theme \
 omarchy theme set "Stuck In Customs"
 ```
 
-Either way the boot screen is separate from the desktop theme — see
-[Unlock screen](#unlock-screen).
+On Omarchy 4.6 the boot screen is themed by this palette, not chosen
+separately — see [Unlock screen](#unlock-screen).
 
 ## What's here
 
@@ -39,9 +39,9 @@ Either way the boot screen is separate from the desktop theme — see
 | --- | --- |
 | `colors.toml` | the whole palette; every generated app config is built from it |
 | `icons.theme` | Yaru-blue icon set |
-| `unlock.png` | Plymouth boot logo — the Temple of Heaven gateway |
+| `unlock.png` | Omarchy 4.5 Plymouth boot logo — not read on 4.6+ (legacy) |
 | `preview.jpg` | theme switcher preview |
-| `preview-unlock.png` | unlock-screen preview, as the switcher renders it |
+| `preview-unlock.png` | Omarchy 4.5 unlock-screen preview — not read on 4.6+ (legacy) |
 | `backgrounds/` | 28 wallpapers from the portfolio |
 | `.github/assets/preview-wallpapers.webp` | animated slideshow of all 28 wallpapers |
 | `.github/assets/swatches/` | one 18×18 SVG per palette colour, for the table below |
@@ -214,24 +214,55 @@ manual picks. Rotation is off until you turn it on.
 
 ## Unlock screen
 
-The boot logo is Trey Ratcliff's *Approaching The Temple Of Heaven* — the gate
-seen from inside the door, which is the right picture for a passphrase prompt.
+Omarchy 4.6 replaced the per-theme Plymouth boot logo with `omarchy-splash`,
+which draws the Omarchy wordmark while the disk is still locked. A theme no
+longer supplies a picture there; it supplies colours. Each `colors.toml` key
+falls back to a desktop one, so a theme that sets none still looks right:
 
-![unlock screen](preview-unlock.png)
+| Key | Falls back to | Paints |
+| --- | --- | --- |
+| `splash_background` | `background` | the flat backdrop |
+| `splash_foreground` | `foreground` | the wordmark |
+| `splash_accent` | `accent` | the accent band and the passphrase prompt |
+| `splash_error` | `red` | a rejected passphrase |
 
-It is not a wallpaper: Plymouth draws `logo.png` at its native pixel size,
-centred and **never scaled**, over a flat background (the `background` token),
-and places the passphrase field exactly 40 px below it. On a 5120×1440 panel a
-full-bleed image would push that field off the bottom of the screen, so
-`unlock.png` is a 1320×880 plate with a radial alpha fade, and the field lands
-at y=1200 with room to spare. `preview-unlock.png` is the same plate composited
-the way `omarchy plymouth preview` does it, at 1920×1080.
-
-Themes with these two files are listed under *Appearance → Unlock*; the boot
-screen is chosen separately from the desktop theme:
+This theme sets none of them, so the boot screen inherits the palette — the
+`#040800` backdrop and the `#5e76d5` accent. `omarchy theme set` writes those
+values to the ESP, so applying the theme is the whole install step:
 
 ```bash
-omarchy plymouth set by theme stuck-in-customs   # needs sudo
+omarchy theme set "Stuck In Customs"   # visible on the next boot
+```
+
+4.6 has no splash preview command; the screen only shows during boot.
+
+### Animated unlock screen (optional)
+
+[omarchy-ttfx-bootloader](https://github.com/avillagran/omarchy-ttfx-bootloader)
+adds the TTFX animation to that splash: the wordmark types itself on, the
+passphrase field settles underneath, and the desktop is handed over without a
+blank frame. It reads the active theme's palette, so the animation comes out in
+Stuck In Customs' colours:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/avillagran/omarchy-ttfx-bootloader/main/install.sh | bash
+omarchy-plymouth-effect-set decrypt        # or beams, matrix, middleout, random, off
+omarchy-plymouth-effect-set current        # report what is set
+```
+
+It needs sudo, rebuilds the boot image, and is reversible with the
+`uninstall.sh` it ships. On 4.6 the animation plays until the passphrase is
+submitted and then settles — there is no separate playback setting.
+
+### Omarchy 4.5 assets
+
+`unlock.png` and `preview-unlock.png` are the Plymouth-era assets: a 1320×880
+plate with a radial alpha fade and its 1920×1080 preview. Omarchy 4.6 reads
+neither file. They are kept for 4.5 and Apple Silicon, where the boot screen is
+still chosen separately from the desktop theme:
+
+```bash
+omarchy plymouth set by theme stuck-in-customs   # 4.5 only, needs sudo
 ```
 
 The photographs are **Trey Ratcliff's** — they are included only so the theme
